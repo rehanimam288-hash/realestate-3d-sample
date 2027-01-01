@@ -1078,4 +1078,485 @@ let driftT=0;
 })();
 })();
 
+</script><script>
+/* ===== V3 REAL GHAR look: asli texture, naram furniture, lived-in detail,
+   eye-level camera, film grain. User: "bilkul real lage jaise ghar hota hai".
+   Cartoon ki wajah: flat rang, box furniture, khaali kamre, uncha camera.
+   Is layer me wahi sab theek hai. ===== */
+(function(){
+'use strict';
+const F=flat, E=ext;
+const anim={sway:[],pulse:[],tv:null,streaks:[]};
+
+/* ---------- 1) ASLI TEXTURE (flat rang hatao) ---------- */
+function grain(x,w,h,n,cols,a0,a1,s){for(let i=0;i<n;i++){
+  x.globalAlpha=a0+rnd()*(a1-a0);x.fillStyle=cols[(rnd()*cols.length)|0];
+  const z=1+rnd()*s;x.fillRect(rnd()*w,rnd()*h,z,z)}x.globalAlpha=1}
+/* lakdi floor: plank, grain line, gaanth, halki chamak variation */
+const tWood=ctex(1024,1024,(x,w,h)=>{
+  for(let p=0;p<8;p++){const y=p*h/8,l=46+rnd()*13;
+    const g=x.createLinearGradient(0,y,0,y+h/8);
+    g.addColorStop(0,`hsl(30,36%,${l+5}%)`);g.addColorStop(.5,`hsl(29,34%,${l}%)`);
+    g.addColorStop(1,`hsl(28,32%,${l-5}%)`);x.fillStyle=g;x.fillRect(0,y,w,h/8);
+    for(let i=0;i<90;i++){x.globalAlpha=.04+rnd()*.13;
+      x.strokeStyle=rnd()>.45?'#6e4c2c':'#b08254';x.lineWidth=.7+rnd()*1.8;
+      x.beginPath();const yy=y+rnd()*h/8;x.moveTo(0,yy);
+      x.bezierCurveTo(w*.25,yy+rnd()*6-3,w*.6,yy+rnd()*6-3,w,yy+rnd()*4-2);x.stroke()}
+    x.globalAlpha=1;
+    for(let k=0;k<2;k++){const kx=rnd()*w,ky=y+h/16+(rnd()-.5)*40;
+      const rg=x.createRadialGradient(kx,ky,1,kx,ky,15);
+      rg.addColorStop(0,'rgba(70,45,22,.75)');rg.addColorStop(.55,'rgba(110,76,42,.35)');
+      rg.addColorStop(1,'rgba(110,76,42,0)');x.fillStyle=rg;
+      x.beginPath();x.ellipse(kx,ky,20,10,0,0,7);x.fill()}
+    x.fillStyle='rgba(46,30,16,.8)';x.fillRect(0,y,w,3);
+    x.fillStyle='rgba(255,230,200,.14)';x.fillRect(0,y+3,w,2);
+    x.fillStyle='rgba(46,30,16,.75)';x.fillRect(rnd()*w,y,3,h/8);}
+},3,2.2);
+MAT.woodFloor.map=tWood;MAT.woodFloor.bumpMap=tWood;MAT.woodFloor.bumpScale=.18;
+MAT.woodFloor.roughness=.34;MAT.woodFloor.envMapIntensity=.7;
+/* kapda weave (sofa/cushion) */
+const tWeave=ctex(512,512,(x,w,h)=>{x.fillStyle='#e7ddcb';x.fillRect(0,0,w,h);
+  for(let i=0;i<w;i+=3){x.globalAlpha=.10;x.fillStyle=i%6?'#cdbda0':'#f4ecdb';
+    x.fillRect(i,0,1.6,h);x.fillRect(0,i,w,1.6)}
+  x.globalAlpha=1;grain(x,w,h,7000,['#d8c9ae','#f2e9d8','#c6b494'],.06,.18,1.6)},6,6);
+MAT.fabric.map=tWeave;MAT.fabric.bumpMap=tWeave;MAT.fabric.bumpScale=.3;
+MAT.fabric.envMapIntensity=.22;
+[MAT.fabricSage,MAT.fabricClay].forEach(m=>{m.bumpMap=tWeave;m.bumpScale=.25;
+  m.envMapIntensity=.22});
+/* deewar plaster: halka dana, rang ka utaar-chadhaav */
+const tPlaster=ctex(512,512,(x,w,h)=>{x.fillStyle='#f0e8da';x.fillRect(0,0,w,h);
+  for(let i=0;i<26;i++){const gx=rnd()*w,gy=rnd()*h,r=60+rnd()*150;
+    const rg=x.createRadialGradient(gx,gy,4,gx,gy,r);
+    rg.addColorStop(0,rnd()>.5?'rgba(222,208,182,.20)':'rgba(252,248,238,.22)');
+    rg.addColorStop(1,'rgba(240,232,218,0)');x.fillStyle=rg;
+    x.beginPath();x.arc(gx,gy,r,0,7);x.fill()}
+  grain(x,w,h,12000,['#e0d4bc','#faf5ea','#d2c4a6'],.05,.14,1.5)},4,2);
+[MAT.wallCream,MAT.wallWarm,MAT.ceiling].forEach(m=>{m.map=tPlaster;
+  m.bumpMap=tPlaster;m.bumpScale=.12;m.envMapIntensity=.3});
+/* marble: gehri nasein, sona halka */
+const tMarble=ctex(1024,512,(x,w,h)=>{x.fillStyle='#ede8de';x.fillRect(0,0,w,h);
+  grain(x,w,h,2600,['#e0d8c8','#f7f3ea','#d5cbb6'],.05,.13,3);
+  for(let i=0;i<22;i++){let px=rnd()*w,py=-10;x.globalAlpha=.14+rnd()*.3;
+    x.strokeStyle=rnd()>.3?'#8d7f68':'#b49b72';x.lineWidth=.7+rnd()*2.4;
+    x.beginPath();x.moveTo(px,py);
+    while(py<h+10){px+=(rnd()-.42)*90;py+=26+rnd()*46;x.lineTo(px,py)}x.stroke();
+    x.globalAlpha*=.5;x.lineWidth*=.5;x.beginPath();x.moveTo(px+6,0);
+    x.lineTo(px-40,h);x.stroke()}
+  x.globalAlpha=1},2,1);
+MAT.marble.map=tMarble;MAT.marble.bumpMap=tMarble;MAT.marble.bumpScale=.06;
+MAT.marble.roughness=.13;MAT.marble.envMapIntensity=1.1;
+/* akhrot lakdi (TV wall, vanity, bed frame) */
+const tWalnut=ctex(512,512,(x,w,h)=>{x.fillStyle='#5a4230';x.fillRect(0,0,w,h);
+  for(let i=0;i<170;i++){x.globalAlpha=.06+rnd()*.16;
+    x.strokeStyle=rnd()>.5?'#3e2c1e':'#7d5c3e';x.lineWidth=.8+rnd()*2.4;
+    x.beginPath();const xx=rnd()*w;x.moveTo(xx,0);
+    x.bezierCurveTo(xx+rnd()*14-7,h*.33,xx+rnd()*14-7,h*.66,xx+rnd()*10-5,h);
+    x.stroke()}x.globalAlpha=1},2,1);
+MAT.walnut.map=tWalnut;MAT.walnut.bumpMap=tWalnut;MAT.walnut.bumpScale=.15;
+MAT.walnut.roughness=.48;MAT.walnut.envMapIntensity=.55;
+/* rug: border + halka pattern, ghisa hua */
+const tRug=ctex(512,512,(x,w,h)=>{x.fillStyle='#d9cdb4';x.fillRect(0,0,w,h);
+  grain(x,w,h,16000,['#c9b995','#e9dfca','#bda982'],.08,.2,1.8);
+  x.strokeStyle='rgba(122,96,64,.65)';x.lineWidth=10;x.strokeRect(26,26,w-52,h-52);
+  x.strokeStyle='rgba(122,96,64,.4)';x.lineWidth=3;x.strokeRect(52,52,w-104,h-104);
+  x.fillStyle='rgba(140,110,74,.35)';
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){const cx=96+c*80,cy=96+r*80;
+    x.beginPath();x.moveTo(cx,cy-17);x.lineTo(cx+17,cy);x.lineTo(cx,cy+17);
+    x.lineTo(cx-17,cy);x.closePath();x.fill()}},1,1);
+MAT.rug.map=tRug;MAT.rug.bumpMap=tRug;MAT.rug.bumpScale=.35;MAT.rug.envMapIntensity=.15;
+/* bistar: safed, silvat wali lakeerein */
+const tBed=ctex(512,512,(x,w,h)=>{x.fillStyle='#f2ecdf';x.fillRect(0,0,w,h);
+  for(let i=0;i<40;i++){x.globalAlpha=.05+rnd()*.1;
+    x.strokeStyle=rnd()>.5?'#d9cfb8':'#ffffff';x.lineWidth=2+rnd()*7;
+    x.beginPath();const yy=rnd()*h;x.moveTo(0,yy);
+    x.bezierCurveTo(w*.3,yy+rnd()*22-11,w*.7,yy+rnd()*22-11,w,yy);x.stroke()}
+  x.globalAlpha=1;grain(x,w,h,6000,['#e2d8c2','#fbf7ec'],.05,.12,1.5)},2,2);
+MAT.bedding.map=tBed;MAT.bedding.bumpMap=tBed;MAT.bedding.bumpScale=.4;
+MAT.bedding.envMapIntensity=.2;
+/* sheesha aur metal asli chamak */
+MAT.glassRail.opacity=.2;MAT.glassRail.roughness=.04;MAT.glassRail.envMapIntensity=1.6;
+MAT.glassDark.envMapIntensity=1.5;MAT.bronze.envMapIntensity=1.25;
+MAT.steel.envMapIntensity=1.3;MAT.pool.envMapIntensity=1.4;
+MAT.concrete.envMapIntensity=.35;MAT.slab.envMapIntensity=.4;
+
+/* ---------- 2) SAHAAYAK: naram aakar, saaya, roshni pool ---------- */
+function soft(parent,x,y,z,rx,ry,rz,mat,rotY=0){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(1,22,16),mat);
+  m.position.set(x,y,z);m.scale.set(rx,ry,rz);m.rotation.y=rotY;
+  m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+const gradTex=ctex(128,128,(x,w,h)=>{
+  const g=x.createRadialGradient(64,64,3,64,64,63);
+  g.addColorStop(0,'rgba(255,205,145,.9)');g.addColorStop(.55,'rgba(255,190,120,.32)');
+  g.addColorStop(1,'rgba(255,180,110,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
+const poolMat=new THREE.MeshBasicMaterial({map:gradTex,transparent:true,
+  opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false});
+const pools=[];
+function lightPool(x,z,w,d,y=.025,op=.34){
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),poolMat.clone());
+  m.material.opacity=op;m.rotation.x=-Math.PI/2;m.position.set(100+x,y,z);
+  m.renderOrder=2;scene.add(m);pools.push(m);return m}
+/* deewar ke neeche aur kone me halka andhera (asli ghar jaisa AO) */
+const aoTex=ctex(64,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,'rgba(30,20,10,0)');g.addColorStop(1,'rgba(30,20,10,.42)');
+  x.fillStyle=g;x.fillRect(0,0,w,h)});
+function aoStrip(x,y,z,w,h,ry=0){
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+    new THREE.MeshBasicMaterial({map:aoTex,transparent:true,depthWrite:false}));
+  m.position.set(100+x,y,z);m.rotation.y=ry;m.renderOrder=1;scene.add(m);return m}
+aoStrip(0,.55,-6.34,18,1.1);aoStrip(-8.84,.55,0,13,1.1,Math.PI/2);
+aoStrip(8.84,.55,0,13,1.1,-Math.PI/2);aoStrip(2.32,.55,-2.5,8,1.1,Math.PI/2);
+aoStrip(5.6,.5,2.28,6.8,1);aoStrip(-4.5,.55,6.34,9,1.1,Math.PI);
+
+/* chhat ki chhoti downlight + garam spot (sofa/kitchen/bed par pool) */
+const spots=[];
+function downlight(x,z){
+  const d=cyl(F,x,4.4,z,.085,.035,MAT.cove,18);d.castShadow=false;
+  cyl(F,x,4.43,z,.115,.03,MAT.bronze,18).castShadow=false;
+  glowSprite(100+x,4.32,z,.85,.32)}
+[[-7,3.6],[-4.4,4.4],[-1.8,3.6],[-7,-3.4],[-4.4,-4.2],[-1.8,-3.4],
+ [4,-.6],[6.8,-.6],[4,5.6],[7.2,5.6],[.4,-1.4]].forEach(p=>downlight(p[0],p[1]));
+function spot(x,y,z,tx,ty,tz,i=26,shadow=false){
+  const s=new THREE.SpotLight(0xffd2a0,i,16,.78,1,1.55);
+  s.position.set(100+x,y,z);s.target.position.set(100+tx,ty,tz);
+  scene.add(s);scene.add(s.target);spots.push(s);
+  if(shadow){s.castShadow=true;s.shadow.mapSize.set(1024,1024);
+    s.shadow.bias=-.0004;s.shadow.radius=5}
+  return s}
+spot(-4.4,4.35,.9,-4.4,.4,1.2,34,true);      /* living sofa */
+spot(5.5,4.35,-3.4,5.5,.8,-3.6,26);          /* kitchen island */
+spot(5.7,4.35,4.4,5.7,.6,4.3,22);            /* bed */
+spot(.4,4.35,-3.6,.4,.7,-3.6,20);            /* dining */
+lightPool(-4.4,1.2,7.4,5.2);lightPool(5.5,-3.2,6.4,4.4);
+lightPool(5.7,4.4,5.8,5.6,.03,.26);lightPool(.4,-3.6,4.6,3.8);
+lightPool(-4.5,8.7,7.6,3.6,.09,.22);         /* balcony deck */
+/* khidki se aati shaam ki roshni ka lamba pool */
+const winPool=lightPool(-1.5,4.4,7.5,4.6,.028,.2);winPool.rotation.z=.22;
+
+/* ---------- 3) LIVING: ghar jaisa, raha-saha ---------- */
+/* sofa ke peeche naram bade cushion + kinare gol roll */
+(function(){
+  const cx=-4.4,cz=2.6,R=2.55;
+  for(let i=0;i<7;i++){const a=Math.PI*(.12+.76*i/6);
+    const x=cx+Math.cos(a)*R,z=cz-Math.sin(a)*R*.72;
+    const bk=soft(F,x+Math.cos(a)*.3,1.06,z-Math.sin(a)*.24,.58,.44,.24,
+      MAT.fabric,-a+Math.PI/2);bk.rotation.x=-.16;
+    soft(F,x,.72,z,.6,.2,.44,MAT.fabric,-a+Math.PI/2);}
+  [[-7.15,.55,.7],[-1.7,.55,-.7]].forEach(p=>{
+    const roll=cyl(F,p[0],.92,p[1],.21,1.05,MAT.fabric,18);
+    roll.rotation.x=Math.PI/2;roll.rotation.z=p[2]*.12});
+  /* chhote cushion, tedhe-medhe jaise asli ghar me */
+  [[-6.5,.05,MAT.fabricClay,.5],[-5.9,-.28,MAT.fabricSage,-.3],
+   [-2.5,-.05,MAT.fabricSage,-.45],[-3.1,-.42,MAT.fabricClay,.25],
+   [-4.45,-.62,std({color:0x9a7b5c,roughness:1,bumpMap:tWeave,bumpScale:.3}),.08]
+  ].forEach(c=>{const cu=soft(F,c[0],.98,c[1],.34,.34,.15,c[2],c[3]);
+    cu.rotation.x=-.3;cu.rotation.z=c[3]*.35});
+})();
+/* TV par shaam ke sheher ki tasveer, halki chamak */
+(function(){
+  const t=ctex(1024,512,(x,w,h)=>{
+    const g=x.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,'#16283f');g.addColorStop(.55,'#3d4a63');
+    g.addColorStop(.78,'#8a6a52');g.addColorStop(1,'#1c2733');
+    x.fillStyle=g;x.fillRect(0,0,w,h);
+    x.fillStyle='#f2e4c4';x.beginPath();x.arc(830,92,30,0,7);x.fill();
+    for(let i=0;i<26;i++){const bw=34+rnd()*66,bh=90+rnd()*230,bx=i*40-8;
+      x.fillStyle=`hsl(222,26%,${9+rnd()*9}%)`;x.fillRect(bx,h-bh-58,bw,bh+58);
+      for(let wy=0;wy<bh-16;wy+=17)for(let wx=6;wx<bw-8;wx+=14)
+        if(rnd()<.48){x.fillStyle=`hsla(38,86%,${58+rnd()*22}%,${.55+rnd()*.45})`;
+          x.fillRect(bx+wx,h-bh-44+wy,7,9)}}
+    x.fillStyle='rgba(16,34,48,.92)';x.fillRect(0,h-58,w,58);
+    for(let i=0;i<190;i++){x.globalAlpha=.16+rnd()*.5;
+      x.fillStyle=rnd()>.4?'#ffcf96':'#bcd2e8';
+      x.fillRect(rnd()*w,h-54+rnd()*48,8+rnd()*36,2)}
+    x.globalAlpha=1;
+    const dg=x.createLinearGradient(0,0,w,h);
+    dg.addColorStop(0,'rgba(255,255,255,.14)');dg.addColorStop(.4,'rgba(255,255,255,0)');
+    x.fillStyle=dg;x.fillRect(0,0,w,h)});
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(4.42,1.97),
+    std({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.62,roughness:.24}));
+  scr.position.set(-4.4,2.15,-6.2);F.add(scr);anim.tv=scr.material;
+  /* soundbar, remote, tray, mug, kitab — raha-saha ghar */
+  box(F,-4.4,.78,-6.02,2.5,.13,.16,MAT.blackMetal);
+  box(F,-3.55,.49,1.78,.3,.035,.11,MAT.blackMetal,.5);
+  const tray=cyl(F,-4.95,.475,1.72,.34,.035,MAT.walnut,26);tray.scale.z=.72;
+  cyl(F,-5.08,.56,1.66,.075,.13,std({color:0xe8e0d0,roughness:.35}),18);
+  const hd=new THREE.Mesh(new THREE.TorusGeometry(.055,.014,8,18),MAT.ceiling);
+  hd.position.set(-4.99,.56,1.66);hd.rotation.z=.4;F.add(hd);
+  box(F,-4.55,.5,.92,.52,.06,.38,std({color:0x5c6658,roughness:.85}),-.22);
+  box(F,-4.52,.56,.94,.46,.05,.34,std({color:0x8a6f4d,roughness:.85}),.12);
+  /* side table + chashma-kitaab wala mahaul */
+  cyl(F,-1.15,.56,1.9,.34,.05,MAT.marble,24);
+  cyl(F,-1.15,.28,1.9,.035,.54,MAT.bronze,10);
+  box(F,-1.2,.62,1.86,.34,.045,.25,std({color:0x74563a,roughness:.85}),.4);
+  cyl(F,-1.02,.65,2.02,.06,.11,MAT.taupeDark,14);
+  /* floor par khula magazine + chappal */
+  box(F,-5.9,.075,3.15,.56,.025,.4,MAT.ceiling,.7).castShadow=false;
+  [[-2.35,2.9,.4],[-2.05,3.05,.15]].forEach(p=>{
+    soft(F,p[0],.07,p[1],.13,.055,.3,MAT.fabricClay,p[2])});
+})();
+/* bhaari parde kinaro par, silvat wale + rod */
+(function(){
+  const rod=cyl(F,0,4.22,6.22,.035,9.4,MAT.bronze,10);rod.rotation.z=Math.PI/2;
+  const drapeMat=std({color:0xcbb99c,roughness:1,bumpMap:tWeave,bumpScale:.45,
+    side:THREE.DoubleSide,envMapIntensity:.18});
+  [-4.25,4.25].forEach((x,side)=>{
+    const geo=new THREE.PlaneGeometry(1.15,4.18,36,24);
+    const pos=geo.attributes.position;
+    for(let i=0;i<pos.count;i++){const px=pos.getX(i),py=pos.getY(i);
+      const hang=(2.09-py)/4.18;
+      pos.setZ(i,Math.sin(px*17)*.085*(0.55+hang*.6)+Math.sin(px*7+1.3)*.05);
+      pos.setX(i,px*(1-hang*.16)+(side?1:-1)*hang*.1)}
+    geo.computeVertexNormals();
+    const m=new THREE.Mesh(geo,drapeMat);
+    m.position.set(x,2.1,6.24);m.castShadow=true;m.receiveShadow=true;
+    F.add(m);anim.sway.push({o:m,base:0,amp:.006,ph:side*2.1});
+    const tie=new THREE.Mesh(new THREE.TorusGeometry(.3,.035,8,22),MAT.bronze);
+    tie.position.set(x+(side?.18:-.18),1.55,6.3);tie.rotation.x=1.25;F.add(tie);
+  });
+  /* sheer parde aur naram */
+  MAT.curtain.opacity=.42;MAT.curtain.envMapIntensity=.3;
+})();
+
+/* ---------- 4) KITCHEN + DINING: istemal wala ghar ---------- */
+(function(){
+  /* backsplash tile */
+  const tTile=ctex(512,256,(x,w,h)=>{x.fillStyle='#cfc4ae';x.fillRect(0,0,w,h);
+    for(let r=0;r<6;r++)for(let c=0;c<10;c++){
+      const l=74+rnd()*9;x.fillStyle=`hsl(38,22%,${l}%)`;
+      x.fillRect(c*51.2+2+(r%2)*25-25,r*42.6+2,47,38.6);
+      x.fillStyle='rgba(255,255,255,.18)';x.fillRect(c*51.2+2+(r%2)*25-25,r*42.6+2,47,7)}
+    grain(x,w,h,1800,['#b7a888','#e6dcc4'],.05,.12,1.6)},3,1);
+  const bs=new THREE.Mesh(new THREE.PlaneGeometry(6.6,1.28),
+    std({map:tTile,bumpMap:tTile,bumpScale:.1,roughness:.24,envMapIntensity:.8}));
+  bs.position.set(5.6,1.78,-6.35);bs.receiveShadow=true;F.add(bs);
+  /* cabinet ke handle aur drawer lakeer, upar ke dabbe */
+  for(let i=0;i<5;i++){const x=3+i*1.32;
+    box(F,x,.98,-5.0,.62,.035,.035,MAT.bronze).castShadow=false;
+    box(F,x,.18,-5.01,1.14,.03,.02,MAT.taupeDark).castShadow=false}
+  /* kettle, toaster, jaar, chopping board, chaaku block */
+  const ket=cyl(F,4.95,1.32,-5.72,.17,.34,MAT.steel,20);ket.scale.z=.85;
+  sph(F,4.95,1.52,-5.72,.09,MAT.blackMetal,.6);
+  const sp=cyl(F,4.76,1.4,-5.72,.035,.24,MAT.steel,8);sp.rotation.z=.8;
+  box(F,3.25,1.3,-5.78,.5,.34,.34,MAT.steel);
+  box(F,3.25,1.49,-5.78,.36,.03,.1,MAT.blackMetal).castShadow=false;
+  [[7.15,-5.85,.3],[7.5,-5.8,.38],[7.82,-5.88,.26]].forEach(p=>{
+    cyl(F,p[0],1.14+p[2]/2,p[1],.11,p[2],
+      std({color:0xd8cdb4,roughness:.18,transparent:true,opacity:.72,
+        envMapIntensity:1}),16);
+    cyl(F,p[0],1.16+p[2],p[1],.115,.045,MAT.walnut,16)});
+  const board=box(F,6.05,1.42,-6.12,.52,.62,.045,
+    std({map:tWalnut,color:0xc8a878,roughness:.7}));board.rotation.x=-.16;
+  box(F,5.55,1.34,-6.02,.2,.42,.3,MAT.walnut);
+  /* sink me bartan rack + plate */
+  box(F,6.6,1.13,-5.6,.86,.05,.6,MAT.blackMetal).castShadow=false;
+  for(let i=0;i<4;i++){const pl=cyl(F,6.38+i*.15,1.3,-5.6,.15,.02,MAT.ceiling,20);
+    pl.rotation.z=1.25}
+  /* island par phal, kitab, mug, stool cushion naram */
+  [[5.72,-2.62,0xc7a24a],[5.92,-2.9,0xb56a3c],[6.08,-2.66,0x9aa04e],
+   [5.86,-2.74,0xc7a24a]].forEach(p=>sph(F,p[0],1.42,p[1],.105,
+    std({color:p[2],roughness:.45,envMapIntensity:.5})));
+  box(F,4.55,1.19,-2.45,.5,.055,.36,std({color:0x6a5a44,roughness:.85}),.3);
+  cyl(F,4.85,1.23,-3.05,.07,.12,MAT.ceiling,16);
+  [4.15,5.4,6.65].forEach(x=>soft(F,x,.84,-1.5,.34,.09,.34,MAT.fabricClay));
+  /* dining table runner + kursi cushion */
+  const run=box(F,.4,.825,-3.6,2.0,.018,.52,MAT.fabricSage);
+  run.castShadow=false;
+  cyl(F,.4,.98,-3.6,.09,.3,MAT.bronze,14);
+  for(let i=0;i<7;i++){const a=i/7*Math.PI*2;
+    const br=cyl(F,.4+Math.cos(a)*.09,1.42,-3.6+Math.sin(a)*.09,.012,.62,
+      MAT.trunk,6);br.rotation.z=Math.cos(a)*.42;br.rotation.x=-Math.sin(a)*.42;
+    soft(F,.4+Math.cos(a)*.24,1.74,-3.6+Math.sin(a)*.24,.07,.09,.07,
+      MAT.leafMid)}
+})();
+
+/* ---------- 5) BEDROOM: sone wala asli kamra ---------- */
+(function(){
+  /* duvet silvat wali chaadar */
+  const geo=new THREE.PlaneGeometry(3.18,2.75,40,34);
+  const pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++){const px=pos.getX(i),py=pos.getY(i);
+    pos.setZ(i,Math.sin(px*3.1+py*1.4)*.045+Math.cos(py*4.2-px)*.04
+      +Math.sin((px+py)*7)*.016)}
+  geo.computeVertexNormals();
+  const duvet=new THREE.Mesh(geo,std({map:tBed,bumpMap:tBed,bumpScale:.5,
+    roughness:1,side:THREE.DoubleSide,envMapIntensity:.18}));
+  duvet.rotation.x=-Math.PI/2;duvet.position.set(5.7,.9,4.95);
+  duvet.castShadow=true;duvet.receiveShadow=true;F.add(duvet);
+  /* takiye phule hue, ek tedha */
+  [[4.88,3.02,-.32],[6.52,3.02,-.26],[4.95,3.42,-.12],[6.45,3.45,-.18]]
+  .forEach((p,i)=>{const pil=soft(F,p[0],.98,p[1],.62,.17,.4,MAT.bedding,
+    (i%2?.06:-.05));pil.rotation.x=p[2]});
+  soft(F,5.7,1.0,3.55,.34,.13,.3,MAT.fabricSage,.2).rotation.x=-.2;
+  /* pairon par throw, bench, chappal, side table ki cheezein */
+  const th=box(F,5.7,.93,6.05,3.2,.09,.62,
+    std({color:0xa98a68,roughness:1,bumpMap:tWeave,bumpScale:.5}));
+  th.rotation.y=.015;
+  box(F,5.7,.42,6.62,2.2,.16,.52,MAT.fabricClay);
+  [[4.85],[6.55]].forEach(p=>box(F,p[0],.2,6.62,.09,.4,.44,MAT.walnut));
+  box(F,5.35,.55,6.6,.46,.05,.34,std({color:0x5c6658,roughness:.85}),.25);
+  [[3.95,4.7,.3],[3.95,5.12,.12]].forEach(p=>
+    soft(F,p[0],.07,p[1],.13,.055,.3,MAT.fabric,p[2]));
+  box(F,3.45,.78,2.72,.36,.05,.26,std({color:0x74563a,roughness:.85}),-.3);
+  cyl(F,7.82,.8,2.95,.065,.15,std({color:0xcfe0e8,roughness:.08,
+    transparent:true,opacity:.55,envMapIntensity:1.2}),14);
+  /* wardrobe handle, poora sheesha, rug kinari */
+  for(let i=0;i<3;i++)box(F,8.26,1.7,4.75+i*.68,.045,.5,.045,MAT.bronze);
+  const mir=box(F,2.42,1.75,5.4,.05,2.5,1.0,
+    std({color:0xd7e4ea,roughness:.03,metalness:1,envMapIntensity:1.8}));
+  mir.castShadow=false;
+  box(F,2.4,1.75,5.4,.04,2.62,1.12,MAT.bronze).castShadow=false;
+  for(let i=0;i<22;i++)box(F,3.42+i*.215,.045,6.98,.03,.02,.22,MAT.rug)
+    .castShadow=false;
+})();
+
+/* ---------- 6) BATHROOM + BALCONY detail ---------- */
+(function(){
+  const b=new THREE.Group();b.position.set(15,0,0);F.add(b);
+  const tBath=ctex(512,512,(x,w,h)=>{x.fillStyle='#e9e2d4';x.fillRect(0,0,w,h);
+    for(let r=0;r<4;r++)for(let c=0;c<4;c++){
+      x.fillStyle=`hsl(40,20%,${84+rnd()*7}%)`;
+      x.fillRect(c*128+3,r*128+3,122,122)}
+    for(let i=0;i<12;i++){let px=rnd()*w,py=0;x.globalAlpha=.16+rnd()*.2;
+      x.strokeStyle='#9a8d78';x.lineWidth=1+rnd()*2;x.beginPath();x.moveTo(px,py);
+      while(py<h){px+=(rnd()-.5)*70;py+=40+rnd()*40;x.lineTo(px,py)}x.stroke()}
+    x.globalAlpha=1},2,2);
+  const wall=new THREE.Mesh(new THREE.PlaneGeometry(7,4.2),
+    std({map:tBath,bumpMap:tBath,bumpScale:.08,roughness:.2,envMapIntensity:.9}));
+  wall.position.set(0,2.1,-2.87);wall.receiveShadow=true;b.add(wall);
+  /* tauliye teh kiye, bottle, bath mat, paudha */
+  [[1.15,.62],[1.15,.8],[1.15,.98]].forEach((p,i)=>
+    soft(b,p[0],1.16+p[1]*0+ i*.13,-2.5,.3,.07,.24,
+      i%2?MAT.fabricSage:MAT.fabric));
+  [[2.95,-2.62,0x8a6f4d],[3.12,-2.5,0x5c6658],[2.8,-2.42,0xc4a284]]
+  .forEach(p=>{cyl(b,p[0],1.24,p[1],.055,.3,
+    std({color:p[2],roughness:.35,envMapIntensity:.6}),12);
+    cyl(b,p[0],1.43,p[1],.03,.08,MAT.bronze,8)});
+  const mat=box(b,-1.7,.035,-.15,2.2,.04,1.0,MAT.fabricSage);
+  mat.castShadow=false;
+  cyl(b,-3.0,.3,.9,.26,.6,MAT.taupe,16);
+  for(let i=0;i<18;i++){const a=rnd()*Math.PI*2;
+    const leaf=new THREE.Mesh(new THREE.PlaneGeometry(.34,.52),MAT.leafCard);
+    leaf.position.set(-3.0+Math.cos(a)*.24,.95+rnd()*.75,.9+Math.sin(a)*.24);
+    leaf.rotation.set(rnd()*.8-.4,a,rnd()*.5-.25);leaf.castShadow=true;b.add(leaf)}
+  lightPool(15,0,5.6,4.6,.03,.22);
+})();
+/* balcony: rug, lantern, planter, kitab-mug */
+(function(){
+  const rug=box(F,-4.5,.09,8.7,4.6,.035,2.7,MAT.rug);rug.castShadow=false;
+  [[-6.9,8.6],[-2.1,8.6]].forEach(p=>
+    soft(F,p[0],.62,p[1],.5,.14,.46,MAT.fabricSage));
+  box(F,-4.62,.56,8.55,.4,.05,.3,std({color:0x74563a,roughness:.85}),.35);
+  cyl(F,-4.25,.6,8.9,.065,.12,MAT.ceiling,14);
+  [[-8.55,10.35],[-.45,10.35],[-8.55,7.15]].forEach(p=>{
+    cyl(F,p[0],.28,p[1],.17,.5,MAT.blackMetal,6);
+    cyl(F,p[0],.3,p[1],.1,.34,MAT.cove,12).castShadow=false;
+    glowSprite(100+p[0],.42,p[1],1.15,.42)});
+  [-7.6,-5.9,-3.1,-1.4].forEach(x=>{
+    box(F,x,.32,10.45,1.25,.5,.42,MAT.taupeDark);
+    for(let i=0;i<16;i++){const leaf=new THREE.Mesh(
+      new THREE.PlaneGeometry(.3,.46),MAT.leafCard);
+      leaf.position.set(x-.5+rnd(),.78+rnd()*.4,10.45+(rnd()-.5)*.3);
+      leaf.rotation.set(rnd()*.9-.45,rnd()*3,rnd()*.6-.3);
+      leaf.castShadow=true;F.add(leaf)}});
+})();
+
+/* ---------- 7) BAHAR: geeli sadak, entrance, baadal-haze ---------- */
+(function(){
+  /* plaza/sadak par roshni ki lambi parchaai (baarish ke baad jaisi) */
+  const streakMat=new THREE.MeshBasicMaterial({map:gradTex,transparent:true,
+    opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false});
+  [[-14,16.5,2.2,7],[14,16.5,2.2,7],[-6,17.5,1.8,6],[6,17.5,1.8,6],
+   [0,10,7,9],[-8.5,7.5,8,4.5]].forEach(p=>{
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(p[2],p[3]),streakMat.clone());
+    m.rotation.x=-Math.PI/2;m.position.set(p[0],.14,p[1]);m.renderOrder=2;
+    E.add(m);anim.streaks.push(m)});
+  /* entrance seedhi, planter, bollard light */
+  for(let i=0;i<3;i++)box(E,0,.12+i*.14,1.6-i*.55,10.5-i*.7,.24,.62,MAT.stone);
+  [-6.4,6.4].forEach(x=>{box(E,x,.55,-.4,1.7,1.1,1.1,MAT.taupeDark);
+    for(let i=0;i<22;i++){const leaf=new THREE.Mesh(
+      new THREE.PlaneGeometry(.55,.8),MAT.leafCard);
+      leaf.position.set(x+(rnd()-.5)*1.3,1.45+rnd()*.8,-.4+(rnd()-.5)*.8);
+      leaf.rotation.set(rnd(),rnd()*3,rnd()*.6);leaf.castShadow=true;E.add(leaf)}});
+  [-5.4,-2.7,2.7,5.4].forEach(x=>{
+    cyl(E,x,.42,3.4,.09,.84,MAT.blackMetal,10);
+    cyl(E,x,.78,3.4,.095,.14,MAT.cove,10).castShadow=false;
+    glowSprite(x,.85,3.4,1.5,.45)});
+  /* aasmaan me naram baadal + tower ke peeche haze */
+  for(let i=0;i<9;i++){
+    const sp=glowSprite(-90+rnd()*180,52+rnd()*34,-95-rnd()*50,
+      55+rnd()*55,.1);
+    sp.material.color.set(0x8fa8c8);anim.sway.push({o:sp,base:sp.position.x,
+      amp:1.6,ph:rnd()*6,cloud:true})}
+  const haze=new THREE.Mesh(new THREE.PlaneGeometry(240,54),
+    new THREE.MeshBasicMaterial({map:gradTex,transparent:true,opacity:.16,
+      depthWrite:false,color:0x9db8d8}));
+  haze.position.set(0,20,-72);scene.add(haze);
+})();
+
+/* ---------- 8) CAMERA: aankh ki unchaai, asli walkthrough ---------- */
+views.exterior.pos=[25,8.5,39];views.exterior.tar=[-1,18,-10];views.exterior.fov=40;
+views.living.pos=[92.9,1.78,-5.7];views.living.tar=[96.3,1.12,3.4];views.living.fov=58;
+views.dining.pos=[95.9,1.82,2.0];views.dining.tar=[101.1,.98,-3.9];views.dining.fov=56;
+views.kitchen.pos=[102.3,1.78,.8];views.kitchen.tar=[106.1,1.12,-5.3];views.kitchen.fov=54;
+views.bedroom.pos=[101.1,1.82,6.15];views.bedroom.tar=[106.0,.92,3.1];views.bedroom.fov=54;
+views.bathroom.pos=[111.8,1.8,3.2];views.bathroom.tar=[115.3,1.0,-1.7];views.bathroom.fov=55;
+views.balcony.pos=[95.9,1.78,5.1];views.balcony.tar=[95.2,1.3,16];views.balcony.fov=52;
+if(current==='exterior'&&!tween){
+  camera.position.set(...views.exterior.pos);
+  target.set(...views.exterior.tar);camera.fov=views.exterior.fov;
+  camera.updateProjectionMatrix();camera.lookAt(target)}
+/* mode badle to spot/pool bhi din-raat ke hisab se */
+const _applyMode=applyMode;
+applyMode=function(name){_applyMode(name);
+  const k=name==='day'?.22:(name==='night'?1.12:.92);
+  spots.forEach((s,i)=>s.intensity=[34,26,22,20][i]*k);
+  pools.forEach(p=>p.material.opacity=(p===winPool?.2:.3)*k);
+  if(anim.tv)anim.tv.emissiveIntensity=name==='day'?.34:.62};
+applyMode('dusk');
+renderer.toneMappingExposure=1.16;
+hemi.intensity=.5;
+
+/* ---------- 9) FILM GRAIN + garam grade + hint ---------- */
+(function(){
+  const grain=document.createElement('div');
+  grain.style.cssText='position:absolute;inset:-60px;pointer-events:none;z-index:4;'+
+   'opacity:.055;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,'+
+   '%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E'+
+   '%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.9%27 '+
+   'numOctaves=%272%27/%3E%3C/filter%3E%3Crect width=%27180%27 height=%27180%27 '+
+   'filter=%27url(%23n)%27/%3E%3C/svg%3E");animation:gr .7s steps(4) infinite';
+  const st=document.createElement('style');
+  st.textContent='@keyframes gr{0%{transform:translate(0,0)}25%{transform:translate(-22px,14px)}'+
+   '50%{transform:translate(16px,-18px)}75%{transform:translate(-12px,-8px)}'+
+   '100%{transform:translate(0,0)}}';
+  document.head.appendChild(st);document.body.appendChild(grain);
+  const grade=document.createElement('div');
+  grade.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:3;'+
+   'background:linear-gradient(rgba(255,190,120,.05),transparent 34%,'+
+   'transparent 72%,rgba(8,14,28,.16))';
+  document.body.appendChild(grade);
+  const hint=document.createElement('div');
+  hint.textContent='Drag to look around · Pinch to zoom';
+  hint.style.cssText='position:absolute;left:50%;transform:translateX(-50%);'+
+   'bottom:calc(128px + env(safe-area-inset-bottom));z-index:5;font-size:11px;'+
+   'letter-spacing:.14em;color:rgba(240,232,218,.85);background:rgba(8,14,26,.42);'+
+   'padding:7px 14px;border-radius:999px;pointer-events:none;'+
+   'transition:opacity 1.2s;white-space:nowrap';
+  document.body.appendChild(hint);
+  setTimeout(()=>{hint.style.opacity='0'},6500);
+})();
+
+/* ---------- 10) HALKI JAAN: parde, baadal, TV, paani chamak ---------- */
+let t3=0;
+(function life(){
+  requestAnimationFrame(life);t3+=.016;
+  anim.sway.forEach(s=>{
+    if(s.cloud)s.o.position.x=s.base+Math.sin(t3*.05+s.ph)*s.amp;
+    else s.o.rotation.z=s.base+Math.sin(t3*.55+s.ph)*s.amp});
+  if(anim.tv)anim.tv.emissiveIntensity=.58+Math.sin(t3*2.3)*.035
+    +Math.sin(t3*7.7)*.015;
+  anim.streaks.forEach((m,i)=>{
+    m.material.opacity=.24+Math.sin(t3*1.4+i*1.7)*.07});
+})();
+})();
 </script></body></html>
